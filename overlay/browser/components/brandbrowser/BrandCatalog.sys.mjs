@@ -105,7 +105,7 @@ function syncExposurePref(pref, setting, needed) {
 }
 
 const DATABASE_FILE = "brands.sqlite";
-const CATALOG_SCHEMA_VERSION = 2;
+const CATALOG_SCHEMA_VERSION = 3;
 const BRANDS_REFRESH_SQL = `SELECT b.*, r.position, r.presentation, routes.type AS route_type, routes.config_json,
   policy.agent_allowed, policy.allowed_origins_json, policy.policy_json,
   vpn.vpn_bound_since, vpn.first_route_type, vpn.last_vpn_route_type,
@@ -482,6 +482,10 @@ function rowBrand(row) {
   try {
     policyJsonRaw = field("policy_json") ?? "{}";
   } catch {}
+  let downloadLastDir = null;
+  try {
+    downloadLastDir = field("download_last_dir") ?? null;
+  } catch {}
   const extraPolicy = parseExtraAgentPolicy(policyJsonRaw);
   return {
     ...JSON.parse(field("presentation") ?? "{}"),
@@ -496,6 +500,7 @@ function rowBrand(row) {
     uploadDir: field("upload_root"),
     downloadDir: field("download_root"),
     uploadLastDir: field("last_dir"),
+    downloadLastDir,
     route: field("config_json") ? Object.freeze(JSON.parse(field("config_json"))) : null,
     vpnProvenance: field("vpn_bound_since") == null ? null : Object.freeze({
       vpnBoundSince: field("vpn_bound_since"),
@@ -747,6 +752,12 @@ export const BrandCatalog = {
         if (!policyCols.some(col => col.getResultByName("name") === "policy_json")) {
           await this._db.execute(
             "ALTER TABLE brand_agent_policy ADD COLUMN policy_json TEXT NOT NULL DEFAULT '{}'",
+          );
+        }
+        const brandCols = await this._db.execute("PRAGMA table_info(brands)");
+        if (!brandCols.some(col => col.getResultByName("name") === "download_last_dir")) {
+          await this._db.execute(
+            "ALTER TABLE brands ADD COLUMN download_last_dir TEXT",
           );
         }
         await this._db.execute(
@@ -1510,10 +1521,10 @@ export const BrandCatalog = {
           ? brand.slug.trim()
           : (old?.slug || id);
         await db.execute(
-          `INSERT INTO brands(id,name,slug,user_context_id,group_id,route_id,state,upload_root,download_root,last_dir,created_at,updated_at)
-        VALUES(:id,:name,:slug,:context,:group,:route,:state,:upload,:download,:last,:time,:time)
+          `INSERT INTO brands(id,name,slug,user_context_id,group_id,route_id,state,upload_root,download_root,last_dir,download_last_dir,created_at,updated_at)
+        VALUES(:id,:name,:slug,:context,:group,:route,:state,:upload,:download,:last,:downloadLast,:time,:time)
         ON CONFLICT(id) DO UPDATE SET name=excluded.name,slug=excluded.slug,group_id=excluded.group_id,route_id=excluded.route_id,
-        state=excluded.state,upload_root=excluded.upload_root,download_root=excluded.download_root,last_dir=excluded.last_dir,updated_at=excluded.updated_at`,
+        state=excluded.state,upload_root=excluded.upload_root,download_root=excluded.download_root,last_dir=excluded.last_dir,download_last_dir=excluded.download_last_dir,updated_at=excluded.updated_at`,
           {
             id,
             name: brand.name,
@@ -1527,6 +1538,7 @@ export const BrandCatalog = {
               ? null
               : brand.downloadDir || defaultDownloadRoot(id),
             last: brand.uploadLastDir ?? null,
+            downloadLast: brand.downloadLastDir ?? null,
             time,
           },
         );

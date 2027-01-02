@@ -300,6 +300,7 @@ CREATE TABLE IF NOT EXISTS brands (
   upload_root TEXT,
   download_root TEXT,
   last_dir TEXT,
+  download_last_dir TEXT,
   created_at INTEGER NOT NULL,
   updated_at INTEGER NOT NULL,
   last_active_at INTEGER NOT NULL DEFAULT 0

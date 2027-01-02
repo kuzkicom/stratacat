@@ -260,9 +260,61 @@ function realpathAllowingMissingTail(path) {
   return path;
 }
 
+let cachedSharedRoots = null;
+
+function systemSharedRoots() {
+  if (cachedSharedRoots) {
+    return cachedSharedRoots;
+  }
+  const roots = new Set();
+  const addPath = (value) => {
+    if (typeof value === "string" && value.trim()) {
+      roots.add(value);
+    }
+  };
+  let homeDir = null;
+  if (typeof Services !== "undefined" && typeof Services.dirsvc?.get === "function") {
+    for (const key of ["Home", "Desk", "DfltDwnld", "Docs", "Pict", "TmpD", "ProfD"]) {
+      try {
+        const dir = Services.dirsvc.get(key, Ci.nsIFile);
+        if (dir?.path) {
+          addPath(dir.path);
+          if (key === "Home") {
+            homeDir = dir.path;
+          }
+        }
+      } catch (ex) {}
+    }
+  }
+  if (homeDir && typeof PathUtils?.join === "function") {
+    for (const sub of ["Downloads", "Desktop", "Documents", "Pictures", "Videos", "Music"]) {
+      try {
+        addPath(PathUtils.join(homeDir, sub));
+      } catch (ex) {}
+    }
+  }
+  if (typeof PathUtils?.profileDir === "string" && PathUtils.profileDir) {
+    addPath(PathUtils.profileDir);
+    if (typeof PathUtils?.join === "function") {
+      try {
+        addPath(PathUtils.join(PathUtils.profileDir, BRAND_FILES_DIRECTORY));
+      } catch (ex) {}
+    }
+  }
+  cachedSharedRoots = [...roots];
+  return cachedSharedRoots;
+}
+
 function pathOptions() {
+  const isDeletionPending =
+    typeof BrandCatalog?.isDeletionPendingCached === "function"
+      ? (uuid) => BrandCatalog.isDeletionPendingCached(uuid)
+      : () => false;
   return {
-    brands: BrandCatalog.getCachedBrands().map(coreBrand),
+    brands: BrandCatalog.getCachedBrands()
+      .filter((brand) => !isDeletionPending(brand.uuid))
+      .map(coreBrand),
+    sharedRoots: systemSharedRoots(),
     win32: Services.appinfo.OS === "WINNT",
     caseSensitive: !["WINNT", "Darwin"].includes(Services.appinfo.OS),
     realpathFn: realpathAllowingMissingTail,
@@ -339,6 +391,7 @@ function selectedFilesFromPicker(filePicker) {
 export const BrandFileGuard = {
   _initialized: false,
   _uploadLastDirs: new Map(),
+  _downloadLastDirs: new Map(),
 
   init() {
     if (this._initialized) {
@@ -399,7 +452,7 @@ export const BrandFileGuard = {
     current.lastDir =
       parsed.mode === "upload"
         ? (this._uploadLastDirs.get(brand.uuid) ?? brand.uploadLastDir)
-        : null;
+        : (this._downloadLastDirs.get(brand.uuid) ?? brand.downloadLastDir ?? null);
     const path = resolvePickerDirectory(current, {
       ...pathOptions(),
       purpose: parsed.mode,
@@ -442,21 +495,22 @@ export const BrandFileGuard = {
       return false;
     }
     const options = pathOptions();
+    let hadCrossBrandCollision = false;
     for (const file of files) {
       const [collision] = detectCrossBrandFile(
         file.path,
         coreBrand(brand),
         options,
       );
-      if (
-        collision &&
-        !this._confirmCrossBrandFile(file, brand, collision, parsed.mode)
-      ) {
-        this._markCancelled(bag);
-        return false;
+      if (collision) {
+        hadCrossBrandCollision = true;
+        if (!this._confirmCrossBrandFile(file, brand, collision, parsed.mode)) {
+          this._markCancelled(bag);
+          return false;
+        }
       }
     }
-    if (parsed.mode.startsWith("upload")) {
+    if (parsed.mode.startsWith("upload") && !hadCrossBrandCollision) {
       let parent = files[0].parent?.path;
       if (parent) {
         this._uploadLastDirs.set(brand.uuid, parent);
@@ -480,17 +534,18 @@ export const BrandFileGuard = {
     let flags =
       Ci.nsIPromptService.STD_OK_CANCEL_BUTTONS |
       Ci.nsIPromptService.BUTTON_POS_1_DEFAULT;
-    let otherName = collision.brandName ?? "another brand";
+    let otherName = collision.brandName ?? "another profile";
     let action = mode.startsWith("upload") ? "upload" : "use";
+    let folderNote = collision.brandRoot ? ` (${collision.brandRoot})` : "";
     let message =
-      `The selected file belongs to ${otherName}. ` +
+      `The selected file is inside ${otherName}'s folder${folderNote}. ` +
       `Do you want to ${action} it in ${brand.name}? ` +
-      "Choosing Cancel keeps brand file storage isolated.";
+      "Choosing Cancel keeps profile file storage isolated.";
     let checkValue = { value: false };
     try {
       let button = prompt.confirmEx(
         Services.wm.getMostRecentBrowserWindow(),
-        "Cross-brand file access",
+        "Cross-profile file access",
         message,
         flags,
         null,
@@ -546,9 +601,55 @@ export const BrandFileGuard = {
   },
 
   getLastDownloadDirectory(id) {
-    return this.getDownloadDirForContext(id);
+    let numeric = Number(id);
+    let brand = BrandCatalog.getCachedBrandByContextId(numeric);
+    if (!brand || BrandCatalog.isDeletionPendingCached(numeric)) {
+      return null;
+    }
+    let downloadRoot = ensureDirectorySync(downloadRootForBrand(brand));
+    const current = coreBrand(brand);
+    current.lastDir =
+      this._downloadLastDirs.get(brand.uuid) ?? brand.downloadLastDir ?? null;
+    const resolved = resolvePickerDirectory(current, {
+      ...pathOptions(),
+      purpose: "download",
+    });
+    return resolved ? fileForPath(resolved) : downloadRoot;
   },
-  setLastDownloadDirectory(id, file) {
-    return this.setDownloadDirForContext(id, file).catch(console.error);
+
+  async setLastDownloadDirectory(id, file) {
+    if (file != null && !file.path) {
+      throw new Error("setLastDownloadDirectory requires an nsIFile");
+    }
+    let numeric = Number(id);
+    const brand = BrandCatalog.getCachedBrandByContextId(numeric);
+    if (!brand || BrandCatalog.isDeletionPendingCached(numeric)) {
+      return false;
+    }
+    if (file == null) {
+      this._downloadLastDirs.delete(brand.uuid);
+      return BrandCatalog.setBrandFileLocations(brand.uuid, {
+        downloadLastDir: null,
+      });
+    }
+    let targetDir = file;
+    try {
+      if (targetDir.exists() && !targetDir.isDirectory() && targetDir.parent) {
+        targetDir = targetDir.parent;
+      }
+    } catch (ex) {}
+    const dirPath = ensureDirectorySync(targetDir.path).path;
+    const [collision] = detectCrossBrandFile(
+      dirPath,
+      coreBrand(brand),
+      pathOptions(),
+    );
+    if (collision) {
+      return false;
+    }
+    this._downloadLastDirs.set(brand.uuid, dirPath);
+    return BrandCatalog.setBrandFileLocations(brand.uuid, {
+      downloadLastDir: dirPath,
+    });
   },
 };

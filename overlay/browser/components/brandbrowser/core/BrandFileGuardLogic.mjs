@@ -233,31 +233,149 @@ function sameBrand(a, b) {
   return aId !== null && bId !== null && aId === bId;
 }
 
+function isFilesystemRoot(path, options) {
+  if (!path) {
+    return false;
+  }
+  if (path === "/") {
+    return true;
+  }
+  return isWindows(options) && /^[a-zA-Z]:\/$/.test(path);
+}
+
+function normalizeSharedRoots(options) {
+  const raw = options?.sharedRoots ?? options?.nonExclusiveRoots ?? [];
+  if (!Array.isArray(raw) || raw.length === 0) {
+    return [];
+  }
+  const seen = new Set();
+  const caseSensitive = options?.caseSensitive ?? !isWindows(options);
+  const result = [];
+  for (const entry of raw) {
+    if (typeof entry !== "string" || entry.trim() === "") {
+      continue;
+    }
+    const normalized = normalizePathString(entry, options);
+    if (!normalized) {
+      continue;
+    }
+    const canonical = canonicalPath(entry, options);
+    const key = comparisonKey(canonical, caseSensitive);
+    if (seen.has(key)) {
+      continue;
+    }
+    seen.add(key);
+    result.push({ normalized, canonical });
+  }
+  return result;
+}
+
+function brandRootOwnershipIndex(currentBrand, brands, options) {
+  const caseSensitive = options?.caseSensitive ?? !isWindows(options);
+  const ownersByCanonical = new Map();
+  const seenBrands = [];
+  const addBrand = (brand, fallbackIndex) => {
+    if (!brand || typeof brand !== "object") {
+      return;
+    }
+    if (seenBrands.some((existing) => sameBrand(existing, brand))) {
+      return;
+    }
+    seenBrands.push(brand);
+    const ownerKey = brandId(brand) ?? `__anon_${fallbackIndex}`;
+    for (const root of brandRoots(brand, options)) {
+      const key = comparisonKey(canonicalPath(root.path, options), caseSensitive);
+      if (!key) {
+        continue;
+      }
+      let owners = ownersByCanonical.get(key);
+      if (!owners) {
+        owners = new Set();
+        ownersByCanonical.set(key, owners);
+      }
+      owners.add(ownerKey);
+    }
+  };
+  addBrand(currentBrand, "current");
+  let index = 0;
+  for (const brand of Array.isArray(brands) ? brands : []) {
+    addBrand(brand, index);
+    index += 1;
+  }
+  return ownersByCanonical;
+}
+
+function isNonExclusiveRoot(rootNormalized, rootCanonical, sharedRoots, ownersByCanonical, options) {
+  if (isFilesystemRoot(rootNormalized, options) || isFilesystemRoot(rootCanonical, options)) {
+    return true;
+  }
+  const caseSensitive = options?.caseSensitive ?? !isWindows(options);
+  const canonicalKey = comparisonKey(rootCanonical, caseSensitive);
+  if ((ownersByCanonical.get(canonicalKey)?.size ?? 0) > 1) {
+    return true;
+  }
+  for (const shared of sharedRoots) {
+    if (
+      isPathInside(shared.normalized, rootNormalized, options) ||
+      isPathInside(shared.canonical, rootCanonical, options)
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function currentBrandRootDescriptors(currentBrand, options) {
+  return brandRoots(currentBrand, options).map((root) => ({
+    field: root.field,
+    root: root.normalized,
+    canonicalRoot: canonicalPath(root.path, options),
+  }));
+}
+
+function isCoveredByCurrentBrand(canonicalTarget, otherCanonicalRoot, currentRoots, options) {
+  return currentRoots.some(
+    (curr) =>
+      isPathInside(canonicalTarget, curr.canonicalRoot, options) &&
+      isPathInside(curr.canonicalRoot, otherCanonicalRoot, options),
+  );
+}
+
 function otherBrandRootDescriptors(currentBrand, brands, options) {
+  const sharedRoots = normalizeSharedRoots(options);
+  const ownersByCanonical = brandRootOwnershipIndex(currentBrand, brands, options);
   const descriptors = [];
   for (const other of Array.isArray(brands) ? brands : []) {
     if (!other || sameBrand(other, currentBrand)) {
       continue;
     }
     for (const root of brandRoots(other, options)) {
+      const canonicalRoot = canonicalPath(root.path, options);
+      if (isNonExclusiveRoot(root.normalized, canonicalRoot, sharedRoots, ownersByCanonical, options)) {
+        continue;
+      }
       descriptors.push({
         brand: other,
         brandId: brandId(other),
         field: root.field,
         root: root.normalized,
-        canonicalRoot: canonicalPath(root.path, options),
+        canonicalRoot,
       });
     }
   }
   return descriptors;
 }
 
-function insideOtherBrandRoot(candidate, canonicalCandidate, descriptors, options) {
-  return descriptors.find(
-    (descriptor) =>
+function insideOtherBrandRoot(candidate, canonicalCandidate, descriptors, currentRoots, options) {
+  return descriptors.find((descriptor) => {
+    const matches =
       isPathInside(candidate, descriptor.root, options) ||
-      isPathInside(canonicalCandidate, descriptor.canonicalRoot, options),
-  );
+      isPathInside(canonicalCandidate, descriptor.canonicalRoot, options);
+    if (!matches) {
+      return false;
+    }
+    return !isCoveredByCurrentBrand(canonicalCandidate, descriptor.canonicalRoot, currentRoots, options);
+  });
 }
 
 function normalizeResolveOptions(options) {
@@ -287,6 +405,7 @@ export function resolvePickerDirectoryDetailed(brand, optionsInput = {}) {
   const brands = options.brands ?? options.allBrands ?? options.otherBrands ?? [];
   const purpose = String(options.purpose ?? options.kind ?? options.type ?? "").toLowerCase();
   const rejected = [];
+  const currentRoots = currentBrandRootDescriptors(brand, options);
   const otherRoots = otherBrandRootDescriptors(brand, brands, options);
 
   const evaluate = (candidate, source) => {
@@ -305,7 +424,7 @@ export function resolvePickerDirectoryDetailed(brand, optionsInput = {}) {
       rejected.push({ source, candidate: directory, reason: "missing" });
       return null;
     }
-    const conflict = insideOtherBrandRoot(normalized, resolved, otherRoots, options);
+    const conflict = insideOtherBrandRoot(normalized, resolved, otherRoots, currentRoots, options);
     if (conflict) {
       rejected.push({
         source,
@@ -367,6 +486,9 @@ export function detectCrossBrandFile(filePathInput, currentBrandInput = null, op
   const lexicalPath = normalizePathString(filePath, options);
   const currentBrandId = brandId(currentBrand);
   const brands = options.brands ?? options.allBrands ?? options.otherBrands ?? [];
+  const sharedRoots = normalizeSharedRoots(options);
+  const ownersByCanonical = brandRootOwnershipIndex(currentBrand, brands, options);
+  const currentRoots = currentBrandRootDescriptors(currentBrand, options);
   const conflicts = [];
 
   for (const candidateBrand of Array.isArray(brands) ? brands : []) {
@@ -381,9 +503,13 @@ export function detectCrossBrandFile(filePathInput, currentBrandInput = null, op
     const matches = [];
     for (const root of brandRoots(candidateBrand, options)) {
       const canonicalRoot = canonicalPath(root.path, options);
+      if (isNonExclusiveRoot(root.normalized, canonicalRoot, sharedRoots, ownersByCanonical, options)) {
+        continue;
+      }
       const lexicalMatch = isPathInside(lexicalPath, root.normalized, options);
       const canonicalMatch = isPathInside(canonicalTarget, canonicalRoot, options);
-      if (lexicalMatch || canonicalMatch) {
+      if ((lexicalMatch || canonicalMatch) &&
+          !isCoveredByCurrentBrand(canonicalTarget, canonicalRoot, currentRoots, options)) {
         matches.push({
           field: root.field,
           root: root.normalized,

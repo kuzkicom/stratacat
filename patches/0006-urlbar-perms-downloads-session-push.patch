@@ -224,7 +224,7 @@
 +  #getBrandLastFile() {
 +    try {
 +      return fileFromBrandValue(
-+        getBrandModule("BrandFileGuard")?.getDownloadDirForContext?.(
++        getBrandModule("BrandFileGuard")?.getLastDownloadDirectory?.(
 +          this.brandUserContextId
 +        )
 +      );
@@ -258,7 +258,7 @@
 +    if (this.brandUserContextId > 0) {
 +      try {
 +        getBrandModule("BrandFileGuard")
-+          .setDownloadDirForContext(this.brandUserContextId, aFile)
++          .setLastDownloadDirectory(this.brandUserContextId, aFile)
 +          .catch(console.error);
 +      } catch (ex) {
 +        console.error("BrandFileGuard: download directory update failed", ex);
