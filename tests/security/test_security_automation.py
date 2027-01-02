@@ -263,6 +263,114 @@ advisories:
         self.assertIn("2076423", bugs)
         self.assertIn("2081937", bugs)
 
+    def test_harvester_handles_missing_new_year_mfsa_directory_and_spans_year_boundary(self):
+        import urllib.error
+        from unittest import mock
+
+        cfg = lib.load_sources_config(REPO_ROOT / "config/security-sources.toml")
+        fake_now = mock.MagicMock()
+        fake_now.year = 2027
+
+        esr_yml = """
+announced: December 08, 2026
+impact: high
+fixed_in:
+- Firefox ESR 153.9
+title: Security Vulnerabilities fixed in Firefox ESR 153.9
+advisories:
+  CVE-2026-999001:
+    title: Already fixed in ESR
+    impact: high
+    bugs:
+      - url: 1111111
+"""
+        rapid_yml = """
+announced: December 18, 2026
+impact: high
+fixed_in:
+- Firefox 162.0.2
+title: Security Vulnerabilities fixed in Firefox 162.0.2
+advisories:
+  CVE-2026-999001:
+    title: Already fixed in ESR
+    impact: high
+    bugs:
+      - url: 1111111
+  CVE-2026-999002:
+    title: Unfixed rapid-release bug
+    impact: high
+    bugs:
+      - url: 2222222
+"""
+
+        def fake_get_json(url):
+            if "/announce/2027" in url:
+                raise urllib.error.HTTPError(url, 404, "Not Found", {}, None)
+            if "/announce/2026" in url:
+                return [{"name": "mfsa2026-140.yml"}, {"name": "mfsa2026-138.yml"}]
+            if "bugzilla.mozilla.org" in url:
+                raise urllib.error.HTTPError(url, 401, "Unauthorized", {}, None)
+            raise AssertionError(f"Unexpected JSON URL: {url}")
+
+        def fake_get_text(url):
+            if url.endswith("/announce/2026/mfsa2026-138.yml"):
+                return esr_yml
+            if url.endswith("/announce/2026/mfsa2026-140.yml"):
+                return rapid_yml
+            raise AssertionError(f"Unexpected text URL: {url}")
+
+        with (
+            mock.patch.object(HARVESTER, "http_get_json", side_effect=fake_get_json),
+            mock.patch.object(HARVESTER, "http_get_text", side_effect=fake_get_text),
+            mock.patch.object(HARVESTER.datetime, "datetime") as mock_dt,
+        ):
+            mock_dt.now.return_value = fake_now
+            gaps = HARVESTER.harvest_mozilla_rapid_release_gaps(
+                cfg, "153.9.0esr", tracked_bugs=set(), triaged_bugs=set(), patched_tree=None
+            )
+
+        self.assertEqual([g["cve"] for g in gaps], ["CVE-2026-999002"])
+        self.assertEqual(gaps[0]["bug_id"], "2222222")
+
+    def test_konform_watch_subdirs_tracks_future_rapid_release_dirs(self):
+        from unittest import mock
+
+        cfg = lib.load_sources_config(REPO_ROOT / "config/security-sources.toml")
+
+        def fake_get_json(url):
+            if url.endswith("/releases?limit=3"):
+                return [{"tag_name": "153.9.0.102", "published_at": "2027-01-01T00:00:00Z", "html_url": "https://example.invalid/rel"}]
+            if "/contents/patches/moz-backports?" in url:
+                return [
+                    {"type": "dir", "name": "esr153.10-next", "path": "patches/moz-backports/esr153.10-next"},
+                    {"type": "dir", "name": "r160", "path": "patches/moz-backports/r160"},
+                    {"type": "dir", "name": "r163", "path": "patches/moz-backports/r163"},
+                    {"type": "dir", "name": "r164", "path": "patches/moz-backports/r164"},
+                    {"type": "dir", "name": "r165", "path": "patches/moz-backports/r165"},
+                ]
+            if "/contents/patches/moz-backports/r165?" in url:
+                return [{"name": "bug3333333-new-fix.patch", "path": "patches/moz-backports/r165/bug3333333-new-fix.patch", "html_url": "https://example.invalid/p"}]
+            if "/contents/patches/moz-backports/" in url:
+                return []
+            raise AssertionError(f"Unexpected URL: {url}")
+
+        with mock.patch.object(HARVESTER, "http_get_json", side_effect=fake_get_json):
+            res = HARVESTER.harvest_konform(cfg, {"konform_last_release": "153.9.0.101"}, tracked_bugs=set())
+
+        self.assertEqual([s["bugs"] for s in res["new_backport_signals"]], ["3333333"])
+
+    def test_release_signal_skips_prereleases_and_drafts(self):
+        from unittest import mock
+
+        payload = [
+            {"tag_name": "17.0a2", "prerelease": True, "draft": False, "html_url": "https://example.invalid/17.0a2"},
+            {"tag_name": "16.0.3", "prerelease": False, "draft": False, "html_url": "https://example.invalid/16.0.3"},
+        ]
+        with mock.patch.object(HARVESTER, "http_get_json", return_value=payload):
+            res = HARVESTER.harvest_release_signal("Mullvad Browser", "https://api.github.com/repos/mullvad/mullvad-browser/releases?per_page=10", "16.0.3")
+        self.assertEqual(res["latest_release"], "16.0.3")
+        self.assertFalse(res["has_update"])
+
 
 if __name__ == "__main__":
     unittest.main()

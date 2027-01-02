@@ -29,6 +29,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import urllib.error
 import urllib.parse
 from typing import Any
 
@@ -132,18 +133,35 @@ def harvest_mozilla_rapid_release_gaps(
     esr_field = f"cf_status_firefox_esr{maj}"
     now_year = datetime.datetime.now(datetime.timezone.utc).year
 
-    list_url = f"https://api.github.com/repos/{repo}/contents/announce/{now_year}?ref={branch}"
-    entries = http_get_json(list_url)
-    yml_names = sorted(
-        (e["name"] for e in entries if isinstance(e, dict) and e.get("name", "").endswith(".yml")),
-        key=mfsa_sort_key,
-        reverse=True,
-    )
+    year_entries: list[tuple[int, str]] = []
+    last_non_404_err: Exception | None = None
+    for year in (now_year, now_year - 1):
+        list_url = f"https://api.github.com/repos/{repo}/contents/announce/{year}?ref={branch}"
+        try:
+            entries = http_get_json(list_url)
+        except urllib.error.HTTPError as err:
+            if err.code == 404:
+                continue
+            last_non_404_err = err
+            continue
+        except Exception as err:
+            last_non_404_err = err
+            continue
+        if not isinstance(entries, list):
+            continue
+        for e in entries:
+            if isinstance(e, dict) and e.get("name", "").endswith(".yml"):
+                year_entries.append((year, e["name"]))
+
+    if not year_entries and last_non_404_err is not None:
+        raise last_non_404_err
+
+    year_entries.sort(key=lambda item: mfsa_sort_key(item[1]), reverse=True)
 
     esr_fixed_cves: set[str] = set()
     rapid_advisories: list[dict[str, Any]] = []
-    for name in yml_names[:20]:
-        raw_url = f"https://raw.githubusercontent.com/{repo}/{branch}/announce/{now_year}/{name}"
+    for year, name in year_entries[:25]:
+        raw_url = f"https://raw.githubusercontent.com/{repo}/{branch}/announce/{year}/{name}"
         try:
             parsed = parse_mfsa_yaml(http_get_text(raw_url), filename=name)
         except Exception:
@@ -259,7 +277,7 @@ def harvest_tor_basebrowser(cfg: dict[str, Any], cursor: dict[str, Any]) -> dict
                 if any(kw in low for kw in ignore_kw):
                     continue
                 # Skip upstream Mozilla ESR uplift commits (already pulled by Tier 1 ESR bumps).
-                if re.search(r"\ba=(?:dmeehan|release|ryanvm|pascalc)\b", low) or low.startswith("no bug"):
+                if re.search(r"\ba=(?:dmeehan|release|ryanvm|pascalc|diannas)\b", low) or low.startswith("no bug"):
                     continue
                 if any(tag in low for tag in ("bug ", "fix", "rfp", "proxy", "security", "leak", "sandbox", "referer", "letterbox", "tor-browser#", "base-browser")):
                     commits.append(
@@ -292,13 +310,23 @@ def harvest_konform(cfg: dict[str, Any], cursor: dict[str, Any], tracked_bugs: s
     candidates: list[dict[str, str]] = []
 
     if latest_tag:
-        # Inspect esr153.*-next and newest rapid-release dir under patches/moz-backports.
+        # Inspect esr*-next and newest rapid-release dirs under patches/moz-backports.
         try:
             dirs = http_get_json(f"{api}/repos/{repo}/contents/patches/moz-backports?ref={urllib.parse.quote(latest_tag)}")
-            watch_subdirs = [
-                d["path"] for d in dirs
-                if isinstance(d, dict) and d.get("type") == "dir" and (d["name"].startswith("esr") or d["name"] in ("r161", "r162", "r163"))
-            ]
+            esr_subdirs: list[str] = []
+            rapid_subdirs: list[tuple[int, str]] = []
+            for d in dirs:
+                if not isinstance(d, dict) or d.get("type") != "dir":
+                    continue
+                dname = str(d.get("name", ""))
+                if dname.startswith("esr"):
+                    esr_subdirs.append(d["path"])
+                else:
+                    rm = re.fullmatch(r"r(\d+)", dname)
+                    if rm:
+                        rapid_subdirs.append((int(rm.group(1)), d["path"]))
+            rapid_subdirs.sort(key=lambda item: item[0], reverse=True)
+            watch_subdirs = esr_subdirs + [path for _, path in rapid_subdirs[:3]]
             for subdir in watch_subdirs:
                 files = http_get_json(f"{api}/repos/{repo}/contents/{subdir}?ref={urllib.parse.quote(latest_tag)}")
                 for f in files:
@@ -331,7 +359,11 @@ def harvest_konform(cfg: dict[str, Any], cursor: dict[str, Any], tracked_bugs: s
 def harvest_release_signal(name: str, api_url: str, last_release: str) -> dict[str, Any]:
     try:
         items = http_get_json(api_url)
-        latest = items[0] if isinstance(items, list) and items else {}
+        stable = [
+            item for item in (items if isinstance(items, list) else [])
+            if isinstance(item, dict) and not item.get("prerelease") and not item.get("draft")
+        ]
+        latest = stable[0] if stable else (items[0] if isinstance(items, list) and items else {})
         tag = str(latest.get("tag_name", ""))
         return {
             "name": name,
@@ -480,12 +512,12 @@ def main() -> int:
         others = [
             harvest_release_signal(
                 "LibreWolf",
-                f"{cfg['librewolf']['codeberg_api'].rstrip('/')}/repos/{cfg['librewolf']['repo']}/releases?limit=1",
+                f"{cfg['librewolf']['codeberg_api'].rstrip('/')}/repos/{cfg['librewolf']['repo']}/releases?limit=5",
                 cursor.get("librewolf_last_release", ""),
             ),
             harvest_release_signal(
                 "Mullvad Browser",
-                f"https://api.github.com/repos/{cfg['mullvad_browser']['github_repo']}/releases?per_page=1",
+                f"https://api.github.com/repos/{cfg['mullvad_browser']['github_repo']}/releases?per_page=10",
                 cursor.get("mullvad_last_release", ""),
             ),
         ]
