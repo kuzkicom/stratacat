@@ -2,26 +2,26 @@
 
 <h1 align="center">STRATACAT 1.6</h1>
 
-<p align="center"><strong>One browser for multiple identities, brands, and personas:</strong> separate sign-ins, brand-partitioned native passwords, separate fail-closed network routes, and a low-token background AI agent you can hand a tab to without losing focus. Built on hardened Firefox ESR 153.9.0 with studio chrome tinting and Gecko paint-time Stealth Dark Mode. By CYBER FRACTURE.</p>
+<p align="center"><strong>One browser for multiple identities, brands, and personas:</strong> separate sign-ins, brand-partitioned native passwords, separate fail-closed network routes, and a low-token background AI agent you can hand a tab to without losing focus. Built on hardened Firefox ESR 153.9.0 with studio chrome tinting and Gecko paint-time Stealth Dark Mode. By Kuzki.</p>
 
 <p align="center"><img src="docs/stratacat-preview.png" alt="Stratacat 1.5 hero banner with real dark workspace, partitioned password vault, and adaptive light screenshots"></p>
 
 <p align="center">
   <a href="docs/stratacat-promo.mp4"><img src="https://img.shields.io/badge/Promo_Video-Watch_47s_Demo-7c3aed?logo=vlcmediaplayer&amp;logoColor=white" alt="Watch 47s Stratacat 1.5 Promo Video"></a>
   <a href="https://addons.mozilla.org/en-US/firefox/addon/stratacat-dark-mode/"><img src="https://img.shields.io/badge/Firefox_Add--on-Stratacat_Dark_Mode-7c5cff?logo=firefoxbrowser&amp;logoColor=white" alt="Get Stratacat Dark Mode on Firefox Add-ons"></a>
-  <a href="https://deepwiki.com/masterhej/stratacat"><img src="https://img.shields.io/badge/DeepWiki-Ask%20DeepWiki-2563eb?logo=bookstack&amp;logoColor=white" alt="Ask DeepWiki"></a>
-  <a href="https://github.com/masterhej/stratacat/releases/latest"><img src="https://img.shields.io/github/v/release/masterhej/stratacat?label=Latest%20Release" alt="Latest release"></a>
-  <a href="https://github.com/masterhej/stratacat/releases"><img src="https://img.shields.io/github/downloads/masterhej/stratacat/total?label=Total%20Downloads" alt="Total downloads"></a>
-  <a href="https://github.com/masterhej/stratacat/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MPL--2.0-8b5cf6" alt="License MPL-2.0"></a>
-  <a href="https://github.com/masterhej/stratacat/blob/main/upstream.lock"><img src="https://img.shields.io/badge/base-Firefox%20ESR%20153.9.0-ff7139" alt="Base Firefox ESR 153.9.0"></a>
+  <a href="https://deepwiki.com/kuzkicom/stratacat"><img src="https://img.shields.io/badge/DeepWiki-Ask%20DeepWiki-2563eb?logo=bookstack&amp;logoColor=white" alt="Ask DeepWiki"></a>
+  <a href="https://github.com/kuzkicom/stratacat/releases/latest"><img src="https://img.shields.io/github/v/release/kuzkicom/stratacat?label=Latest%20Release" alt="Latest release"></a>
+  <a href="https://github.com/kuzkicom/stratacat/releases"><img src="https://img.shields.io/github/downloads/kuzkicom/stratacat/total?label=Total%20Downloads" alt="Total downloads"></a>
+  <a href="https://github.com/kuzkicom/stratacat/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MPL--2.0-8b5cf6" alt="License MPL-2.0"></a>
+  <a href="https://github.com/kuzkicom/stratacat/blob/main/upstream.lock"><img src="https://img.shields.io/badge/base-Firefox%20ESR%20153.9.0-ff7139" alt="Base Firefox ESR 153.9.0"></a>
   <a href="#install"><img src="https://img.shields.io/static/v1?label=platforms&amp;message=Linux%20.deb%20%2F%20Arch%20%7C%20macOS%20.dmg%20%7C%20Windows%20.zip&amp;color=06b6d4" alt="Platforms: Linux deb, Arch, macOS dmg, Windows zip"></a>
 </p>
 
 <p align="center">
   <a href="docs/stratacat-promo.mp4">Promo Video</a> ·
-  <a href="https://cyberfracture.com">Website</a> ·
-  <a href="https://deepwiki.com/masterhej/stratacat">DeepWiki</a> ·
-  <a href="https://github.com/masterhej/stratacat/releases">Releases</a> ·
+  <a href="https://kuzki.com">Website</a> ·
+  <a href="https://deepwiki.com/kuzkicom/stratacat">DeepWiki</a> ·
+  <a href="https://github.com/kuzkicom/stratacat/releases">Releases</a> ·
   <a href="#why-stratacat">Compare</a> ·
   <a href="#features">Features</a> ·
   <a href="#brand-partitioned-native-password-manager">Brand Passwords</a> ·
@@ -183,29 +183,29 @@ flowchart LR
 
 ## Install
 
-Download verified **Stratacat v1.6.2** release packages and `SHA256SUMS` from the [Stratacat v1.6.2 release](https://github.com/masterhej/stratacat/releases/tag/v1.6.2).
+Download verified **Stratacat v1.6.2** release packages and `SHA256SUMS` from the [Stratacat v1.6.2 release](https://github.com/kuzkicom/stratacat/releases/tag/v1.6.2).
 
 ### Debian / Ubuntu (APT repository or `.deb`)
 
 Install and receive updates from the signed Stratacat APT repository:
 
 ```bash
-curl -fsSL https://masterhej.github.io/stratacat/install.sh | sudo bash
+curl -fsSL https://kuzkicom.github.io/stratacat/install.sh | sudo bash
 ```
 
 Or configure the APT source manually:
 
 ```bash
 sudo install -d -m 755 /usr/share/keyrings /etc/apt/sources.list.d
-curl -fsSL https://masterhej.github.io/stratacat/stratacat-archive-keyring.gpg | sudo tee /usr/share/keyrings/stratacat-archive-keyring.gpg >/dev/null
-echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/stratacat-archive-keyring.gpg] https://masterhej.github.io/stratacat stable main" | sudo tee /etc/apt/sources.list.d/stratacat.list >/dev/null
+curl -fsSL https://kuzkicom.github.io/stratacat/stratacat-archive-keyring.gpg | sudo tee /usr/share/keyrings/stratacat-archive-keyring.gpg >/dev/null
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/stratacat-archive-keyring.gpg] https://kuzkicom.github.io/stratacat stable main" | sudo tee /etc/apt/sources.list.d/stratacat.list >/dev/null
 sudo apt-get update && sudo apt-get install -y stratacat
 ```
 
 Or install the `.deb` directly:
 
 ```bash
-curl -fLO https://github.com/masterhej/stratacat/releases/download/v1.6.2/stratacat_1.6.2_amd64.deb
+curl -fLO https://github.com/kuzkicom/stratacat/releases/download/v1.6.2/stratacat_1.6.2_amd64.deb
 sudo apt install ./stratacat_1.6.2_amd64.deb
 ```
 
@@ -214,7 +214,7 @@ sudo apt install ./stratacat_1.6.2_amd64.deb
 Install the prebuilt x86-64 package directly from the release, or build locally from [`packaging/arch/PKGBUILD`](packaging/arch/PKGBUILD):
 
 ```bash
-curl -fLO https://github.com/masterhej/stratacat/releases/download/v1.6.2/stratacat-1.6.2-1-x86_64.pkg.tar.zst
+curl -fLO https://github.com/kuzkicom/stratacat/releases/download/v1.6.2/stratacat-1.6.2-1-x86_64.pkg.tar.zst
 sudo pacman -U ./stratacat-1.6.2-1-x86_64.pkg.tar.zst
 ```
 
@@ -225,19 +225,19 @@ Prebuilt Alpine `.apk` packages are no longer published in GitHub Releases. Alpi
 ### macOS Apple Silicon (`.dmg`)
 
 ```bash
-curl -fLO https://github.com/masterhej/stratacat/releases/download/v1.6.2/stratacat-1.6.2-macos-arm64.dmg
+curl -fLO https://github.com/kuzkicom/stratacat/releases/download/v1.6.2/stratacat-1.6.2-macos-arm64.dmg
 open stratacat-1.6.2-macos-arm64.dmg
 ```
 
 ### Windows x86-64 (`.zip`)
 
-Download [`stratacat-1.6.2-windows-x86_64.zip`](https://github.com/masterhej/stratacat/releases/download/v1.6.2/stratacat-1.6.2-windows-x86_64.zip), verify its SHA-256 digest against `SHA256SUMS`, extract, and launch `stratacat.exe`.
+Download [`stratacat-1.6.2-windows-x86_64.zip`](https://github.com/kuzkicom/stratacat/releases/download/v1.6.2/stratacat-1.6.2-windows-x86_64.zip), verify its SHA-256 digest against `SHA256SUMS`, extract, and launch `stratacat.exe`.
 
 ### Portable Linux x86-64 (`.tar.xz`)
 
 ```bash
-curl -fLO https://github.com/masterhej/stratacat/releases/download/v1.6.2/stratacat-1.6.2-linux-x86_64.tar.xz
-curl -fLO https://github.com/masterhej/stratacat/releases/download/v1.6.2/SHA256SUMS
+curl -fLO https://github.com/kuzkicom/stratacat/releases/download/v1.6.2/stratacat-1.6.2-linux-x86_64.tar.xz
+curl -fLO https://github.com/kuzkicom/stratacat/releases/download/v1.6.2/SHA256SUMS
 sha256sum -c SHA256SUMS --ignore-missing && tar -xJf stratacat-1.6.2-linux-x86_64.tar.xz
 ./stratacat/stratacat
 ```
@@ -250,7 +250,7 @@ Run Stratacat's zero-dependency perceptual OKLCH **Dynamic** and **Filter** dark
 
 <p>
   <a href="https://addons.mozilla.org/en-US/firefox/addon/stratacat-dark-mode/"><img src="https://img.shields.io/badge/Get_the_Add--on-Firefox_Add--ons_(AMO)-7c5cff?style=for-the-badge&amp;logo=firefoxbrowser&amp;logoColor=white" alt="Get Stratacat Dark Mode on Firefox Add-ons"></a>
-  <a href="https://github.com/masterhej/stratacat/releases/download/v1.6.2/stratacat-darkmode-1.6.2.xpi"><img src="https://img.shields.io/badge/Direct_Download-stratacat--darkmode--1.6.2.xpi-1e232b?style=for-the-badge&amp;logo=github&amp;logoColor=white" alt="Download stratacat-darkmode-1.6.2.xpi from GitHub Releases"></a>
+  <a href="https://github.com/kuzkicom/stratacat/releases/download/v1.6.2/stratacat-darkmode-1.6.2.xpi"><img src="https://img.shields.io/badge/Direct_Download-stratacat--darkmode--1.6.2.xpi-1e232b?style=for-the-badge&amp;logo=github&amp;logoColor=white" alt="Download stratacat-darkmode-1.6.2.xpi from GitHub Releases"></a>
 </p>
 
 - **Install from Mozilla Add-ons:** [Stratacat Dark Mode on AMO](https://addons.mozilla.org/en-US/firefox/addon/stratacat-dark-mode/) *(standard Firefox Release, ESR, Developer Edition, and LibreWolf)*.
@@ -305,8 +305,8 @@ For multi-OS builds (`deb`, `arch`, `alpine`, `macos`, `windows`, and cross-comp
 - **Browser &amp; credential boundary.** Brand profiles separate browser-managed state (`UserContextId` cookies/storage, brand-partitioned `logins.json` credentials with optional Firefox Primary Password, bookmarks, downloads, file-picker roots) within one desktop account. Host files, desktop services, and native helpers still run with your OS account's permissions; file-picker roots and path checks are browser-level guardrails, not an OS filesystem sandbox.
 - **Network boundary.** VPN-required profiles fail closed at startup, disconnect, and config-tamper detection until their assigned tunnel is verified ready. Explicit Direct profiles and acknowledged unprotected states follow the host routing table.
 - **Agent boundary.** Browser control is restricted to local authenticated IPC (UNIX socket on Linux/macOS, IPv4 loopback TCP on Windows), explicitly permitted profiles, and agent-owned or user-shared tabs. Credential access is off by default per brand (`allow_profile_passwords`), runs inside a protected `auth` phase (blocking screenshots, `evaluate`, and network bodies), and yields atomically to human input via soft-yield. Upload staging enforces the profile's upload root using `openat2` on Linux amd64/arm64 and native root-confined staging on macOS and Windows.
-- **Reporting.** Follow the [security policy](.github/SECURITY.md) for vulnerabilities, or open [GitHub Issues](https://github.com/masterhej/stratacat/issues) for bugs and feature requests.
+- **Reporting.** Follow the [security policy](.github/SECURITY.md) for vulnerabilities, or open [GitHub Issues](https://github.com/kuzkicom/stratacat/issues) for bugs and feature requests.
 
 ## License & Credits
 
-Stratacat 1.6 is built by **CYBER FRACTURE** on Mozilla **Firefox ESR 153.9.0**, pinned in [`upstream.lock`](upstream.lock). Stratacat's Firefox-derived code is licensed under [MPL-2.0](LICENSE). See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and Firefox's `about:license` for third-party terms. [CYBER FRACTURE](https://cyberfracture.com)
+Stratacat 1.6 is built by **Kuzki** on Mozilla **Firefox ESR 153.9.0**, pinned in [`upstream.lock`](upstream.lock). Stratacat's Firefox-derived code is licensed under [MPL-2.0](LICENSE). See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and Firefox's `about:license` for third-party terms. [Kuzki](https://kuzki.com)

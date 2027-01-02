@@ -2,11 +2,11 @@
   "manifest_version": 2,
   "name": "Stratacat",
   "version": "1.0.0",
-  "author": "CYBER FRACTURE",
-  "homepage_url": "https://cyberfracture.com",
+  "author": "Kuzki",
+  "homepage_url": "https://kuzki.com",
   "browser_specific_settings": {
     "gecko": {
-      "id": "stratacat@cyberfracture.com"
+      "id": "stratacat@kuzki.com"
     }
   },
   "icons": {

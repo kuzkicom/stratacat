@@ -106,8 +106,8 @@ cat > "$control_dir/control" <<EOF
 Package: stratacat
 Version: $version
 Architecture: $arch
-Maintainer: CYBER FRACTURE <security@cyberfracture.com>
-Homepage: https://cyberfracture.com
+Maintainer: Kuzki <security@kuzki.com>
+Homepage: https://kuzki.com
 Section: web
 Priority: optional
 Installed-Size: $installed_size

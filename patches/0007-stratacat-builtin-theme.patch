@@ -6,7 +6,7 @@
      },
    ],
 +  [
-+    "stratacat@cyberfracture.com",
++    "stratacat@kuzki.com",
 +    {
 +      version: "1.0.0",
 +      path: "resource://builtin-themes/stratacat/",
@@ -31,7 +31,7 @@
  extension-firefox-alpenglow-description=Use a colorful appearance for buttons, menus, and windows.
 +
 +extension-stratacat-name=Stratacat
-+extension-stratacat-description=Adaptive cosmic obsidian and slate-pearl theme by CYBER FRACTURE that tints dynamically to each active profile.
++extension-stratacat-description=Adaptive cosmic obsidian and slate-pearl theme by Kuzki that tints dynamically to each active profile.
 --- a/toolkit/mozapps/extensions/internal/XPIDatabase.sys.mjs
 +++ b/toolkit/mozapps/extensions/internal/XPIDatabase.sys.mjs
 @@ -1685,7 +1685,10 @@
@@ -40,7 +40,7 @@
        // Built-in themes are localized with Fluent instead of the WebExtension API.
 -      let addonIdPrefix = addon.id.replace("@mozilla.org", "");
 +      let addonIdPrefix = addon.id.replace(
-+        /@(mozilla\.org|cyberfracture\.com)$/,
++        /@(mozilla\.org|kuzki\.com)$/,
 +        ""
 +      );
        let defaultFluentId = `extension-${addonIdPrefix}-${aProp}`;
@@ -54,7 +54,7 @@
    for (let standardTheme of standardBuiltInThemes) {
 -    let l10nId = standardTheme.id.replace("@mozilla.org", "");
 +    let l10nId = standardTheme.id.replace(
-+      /@(mozilla\.org|cyberfracture\.com)$/,
++      /@(mozilla\.org|kuzki\.com)$/,
 +      ""
 +    );
      for (let prop of ["name", "description"]) {
@@ -83,7 +83,7 @@
        if (
          addon.id === lastSelectedTheme ||
          (!lastSelectedTheme.endsWith("@mozilla.org") &&
-+          lastSelectedTheme !== "stratacat@cyberfracture.com" &&
++          lastSelectedTheme !== "stratacat@kuzki.com" &&
            addon.id === lazy.AddonSettings.DEFAULT_THEME_ID &&
            !XPIExports.XPIDatabase.getAddonsByType("theme").some(
              theme => !theme.disabled

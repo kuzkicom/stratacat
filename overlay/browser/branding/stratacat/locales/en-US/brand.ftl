@@ -3,5 +3,5 @@
 -brand-shortcut-name = Stratacat
 -brand-full-name = Stratacat
 -brand-product-name = Stratacat
--vendor-short-name = CYBER FRACTURE
-trademarkInfo = Stratacat is a project of CYBER FRACTURE (https://cyberfracture.com). Built on Firefox ESR.
+-vendor-short-name = Kuzki
+trademarkInfo = Stratacat is a project of Kuzki (https://kuzki.com). Built on Firefox ESR.

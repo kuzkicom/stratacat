@@ -1,6 +1,6 @@
 [Unit]
 Description=Stratacat Headless Local AI Agent Runtime
-Documentation=https://github.com/masterhej/stratacat
+Documentation=https://github.com/kuzkicom/stratacat
 After=network-online.target
 
 [Service]

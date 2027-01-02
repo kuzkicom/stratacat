@@ -28,7 +28,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **Canonical human brand slugs in `brands.list` and `brand onboard --all`:** Derived human-readable brand slugs (`normalizedBrandSlug(brand.name)`) in `BrandAgentSessionService.listAgentBrands` and `findBrand` whenever a brand stores a UUID placeholder in `slug` (matching `BrandAgentAdmin` and `BrandCatalog`), with matching fallback normalization in `stratacat-agent` so `brand onboard --all --out-dir` writes `<slug>.mcp.json` and `<slug>.token` instead of `<uuid>.*`.
 - **Chrome `History` SQLite query binding in `brand import-chrome`:** Replaced unparameterized `LIKE 'http://%'` literals in `BrandChromeImporter.readChromeHistory` with bound `:httpPrefix` / `:httpsPrefix` parameters required by Firefox's `Sqlite.sys.mjs`, eliminating the `"Please enter a LIKE clause with bindings"` warning and cleanly importing Chrome history visits without modifying source profiles.
 - **Pre-auth `health` and `status` version reporting under `--require-client-tokens`:** Returned public `version`, `browser_version`, and `protocol_version` fields alongside `ok: true` in pre-auth `agent.health` responses (while keeping all session, tab, memory, and error telemetry gated behind authentication), and preferred `health.version` in `stratacat-agent daemon` / `watchdog` probes so `health` and `status` report the installed Stratacat version instead of `""` / `unknown-version`.
-- **Automatic APT repository publishing on GitHub Releases:** Added a `release: [published]` trigger (filtered to non-draft, non-prerelease releases with asset download retry) to `.github/workflows/apt-repo.yml` so the signed APT repository at `https://masterhej.github.io/stratacat/` updates automatically on every release.
+- **Automatic APT repository publishing on GitHub Releases:** Added a `release: [published]` trigger (filtered to non-draft, non-prerelease releases with asset download retry) to `.github/workflows/apt-repo.yml` so the signed APT repository at `https://kuzkicom.github.io/stratacat/` updates automatically on every release.
 
 ## [1.6.0] - 2026-12-18
 
@@ -41,7 +41,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## [1.5.2] - 2026-12-17
 
 ### Added
-- **Signed APT repository on GitHub Pages (#39):** Published a GPG-signed Debian/Ubuntu APT repository at `https://masterhej.github.io/stratacat/` (`dists/stable/Release`, `InRelease`, `Release.gpg`, `stratacat-archive-keyring.gpg`, `install.sh`) via `.github/workflows/apt-repo.yml` and updated `packaging/install.sh` and `packaging/apt/publish-apt-repo.sh`.
+- **Signed APT repository on GitHub Pages (#39):** Published a GPG-signed Debian/Ubuntu APT repository at `https://kuzkicom.github.io/stratacat/` (`dists/stable/Release`, `InRelease`, `Release.gpg`, `stratacat-archive-keyring.gpg`, `install.sh`) via `.github/workflows/apt-repo.yml` and updated `packaging/install.sh` and `packaging/apt/publish-apt-repo.sh`.
 - **`stratacat-agent status` CLI command & systemd shutdown notification (#35):** Added `stratacat-agent status` as a top-level health/runtime status command and emitted `STOPPING=1` over `NOTIFY_SOCKET` during graceful watchdog shutdown, verified end-to-end under systemd (`systemctl --user start/status/stop stratacat-agentd.service`).
 
 ### Fixed

@@ -33,7 +33,7 @@ test('Arch PKGBUILD and .SRCINFO describe the same Stratacat release', () => {
     pkgdesc: ['Multi-profile privacy browser with per-profile fail-closed VPN and background AI agent'],
     pkgver: ['1.6.2'],
     pkgrel: ['1'],
-    url: ['https://cyberfracture.com'],
+    url: ['https://kuzki.com'],
     arch: ['x86_64'],
     license: ['MPL-2.0'],
     depends: ['gtk3', 'dbus-glib', 'libxt', 'mime-types', 'nss', 'ttf-font', 'alsa-lib', 'libx11', 'libxcb'],
@@ -41,7 +41,7 @@ test('Arch PKGBUILD and .SRCINFO describe the same Stratacat release', () => {
     provides: ['stratacat'],
     conflicts: ['stratacat-bin'],
     options: ['!strip', '!debug'],
-    source: ['https://github.com/masterhej/stratacat/releases/download/v1.6.2/stratacat-1.6.2-linux-x86_64.tar.xz'],
+    source: ['https://github.com/kuzkicom/stratacat/releases/download/v1.6.2/stratacat-1.6.2-linux-x86_64.tar.xz'],
     sha256sums: null,
     pkgname: ['stratacat'],
   };
@@ -233,8 +233,8 @@ for (const fallback of [true, false]) {
     assert.equal(fields.Package, 'stratacat');
     assert.equal(fields.Version, version);
     assert.equal(fields.Architecture, architecture);
-    assert.equal(fields.Maintainer, 'CYBER FRACTURE <security@cyberfracture.com>');
-    assert.equal(fields.Homepage, 'https://cyberfracture.com');
+    assert.equal(fields.Maintainer, 'Kuzki <security@kuzki.com>');
+    assert.equal(fields.Homepage, 'https://kuzki.com');
     assert.equal(fields.Section, 'web');
     assert.equal(fields.Priority, 'optional');
     assert.equal(fields['Installed-Size'], String(installedKiB(payload)));

@@ -641,7 +641,7 @@ test("Wave 6 (#42): extract honors exact max_chars with truncated/total_chars/ne
   const dom = createFakeDom();
   const h1 = dom.makeEl("h1", {}, { text: "Welcome    to   Stratacat" });
   const p = dom.makeEl("p", {}, { text: "A".repeat(250) });
-  const ld = dom.makeEl("script", { type: "application/ld+json" }, { text: JSON.stringify({ "@type": "Organization", name: "Cyber Fracture" }) });
+  const ld = dom.makeEl("script", { type: "application/ld+json" }, { text: JSON.stringify({ "@type": "Organization", name: "Kuzki" }) });
   const og = dom.makeEl("meta", { property: "og:title", content: "Stratacat Browser" });
   dom.body.appendChild(h1);
   dom.body.appendChild(p);
@@ -666,7 +666,7 @@ test("Wave 6 (#42): extract honors exact max_chars with truncated/total_chars/ne
   assert.equal(page1.markdown.length + page2.markdown.length, page1.total_chars);
 
   const structured = child.extractPage({ mode: "structured", max_chars: 2000 });
-  assert.equal(structured.structured.json_ld[0].name, "Cyber Fracture");
+  assert.equal(structured.structured.json_ld[0].name, "Kuzki");
   assert.equal(structured.structured.meta["og:title"], "Stratacat Browser");
 
   const budgeted = child.extractPage({ mode: "all", mode_budgets: { markdown: 40, text: 30 } });

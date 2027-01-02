@@ -2,9 +2,9 @@
 set -euo pipefail
 
 # Single-command signed APT repository installer for Debian/Ubuntu (#39).
-# Usage: curl -fsSL https://masterhej.github.io/stratacat/install.sh | sudo bash
+# Usage: curl -fsSL https://kuzkicom.github.io/stratacat/install.sh | sudo bash
 
-REPO_URL="${STRATACAT_APT_URL:-https://masterhej.github.io/stratacat}"
+REPO_URL="${STRATACAT_APT_URL:-https://kuzkicom.github.io/stratacat}"
 KEYRING_URL="${STRATACAT_APT_KEY_URL:-${REPO_URL}/stratacat-archive-keyring.gpg}"
 SUITE="${STRATACAT_APT_SUITE:-stable}"
 EXPECTED_FPR="${STRATACAT_APT_KEY_FPR:-}"

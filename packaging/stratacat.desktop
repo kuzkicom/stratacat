@@ -2,7 +2,7 @@
 Type=Application
 Name=Stratacat
 GenericName=Web Browser
-Comment=Multi-profile privacy browser by CYBER FRACTURE
+Comment=Multi-profile privacy browser by Kuzki
 Exec=stratacat %u
 Icon=stratacat
 Terminal=false
@@ -10,7 +10,7 @@ StartupNotify=true
 StartupWMClass=stratacat
 Categories=Network;WebBrowser;
 MimeType=text/html;application/xhtml+xml;x-scheme-handler/http;x-scheme-handler/https;
-Keywords=Stratacat;CYBER FRACTURE;Browser;Internet;Web;Privacy;
+Keywords=Stratacat;Kuzki;Browser;Internet;Web;Privacy;
 Actions=new-window;new-private-window;
 
 [Desktop Action new-window]

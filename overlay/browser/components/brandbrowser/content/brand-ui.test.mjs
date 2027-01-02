@@ -1947,7 +1947,7 @@ test("before-show hydration applies the saved accent synchronously to non-privat
   const { services } = installTestGlobals();
   const glue = loadGlue(services);
   globalThis.PrivateBrowsingUtils = { isWindowPrivate: window => window.isPrivate };
-  services.prefs.setStringPref("extensions.activeThemeID", "stratacat@cyberfracture.com");
+  services.prefs.setStringPref("extensions.activeThemeID", "stratacat@kuzki.com");
   services.prefs.setStringPref("stratacat.lastAccent", "#16877c");
   const window = createBrowserWindow();
   glue.observe(window, "browser-window-before-show");
@@ -1968,7 +1968,7 @@ test("before-show hydration applies the saved accent synchronously to non-privat
       if (name === "stratacat.lastAccent") {
         throw new Error("wrong pref type");
       }
-      return "stratacat@cyberfracture.com";
+      return "stratacat@kuzki.com";
     },
   };
   const fallbackGlue = loadGlue({ prefs: throwingPrefs });
@@ -2012,7 +2012,7 @@ test("controller reuses the static stylesheet and enables transitions after init
 test("theme initialization installs the Stratacat theme and respects later choices", async () => {
   const defaultTheme = "default-theme@mozilla.org";
   const legacyTheme = "cyber-brand@cyberbrand.net";
-  const stratacatTheme = "stratacat@cyberfracture.com";
+  const stratacatTheme = "stratacat@kuzki.com";
   const darkTheme = "firefox-compact-dark@mozilla.org";
   for (const [active, initialized, migrated, hasStratacat, alreadyActive, expected, expectedOps] of [
     [defaultTheme, false, false, true, false, stratacatTheme, ["ensure", "enable", "uninstall"]],
@@ -2023,11 +2023,15 @@ test("theme initialization installs the Stratacat theme and respects later choic
     [stratacatTheme, false, false, true, true, stratacatTheme, ["ensure", "uninstall"]],
     [darkTheme, false, false, true, false, darkTheme, ["uninstall"]],
     [defaultTheme, true, true, true, false, defaultTheme, ["uninstall"]],
+    ["stratacat@previous-vendor.example", true, false, true, false, stratacatTheme, ["ensure", "enable", "uninstall"]],
   ]) {
     const prefs = new Map([
       ["extensions.activeThemeID", active],
       ["stratacat.themeInitialized", initialized],
     ]);
+    if (active === "stratacat@previous-vendor.example") {
+      prefs.set("stratacat.legacyThemeCleaned", true);
+    }
     if (migrated) {
       prefs.set("brandbrowser.defaultThemeApplied", true);
     }
@@ -2103,7 +2107,7 @@ test("active brand tint tracks brand switches and theme preference changes", asy
     "firefox-compact-dark@mozilla.org",
     "firefox-compact-light@mozilla.org",
     "default-theme@mozilla.org",
-    "stratacat@cyberfracture.com",
+    "stratacat@kuzki.com",
   ]) {
     services.prefs.setStringPref("extensions.activeThemeID", theme);
     assert.equal(root.hasAttribute("brandbrowser-tint-chrome"), true, theme);

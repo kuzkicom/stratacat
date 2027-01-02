@@ -216,7 +216,7 @@ export function validateManifest(manifest, expectedVersion) {
     throw new Error(`Manifest version mismatch: ${manifest.version} !== ${expectedVersion}`);
   }
   const gecko = manifest.browser_specific_settings?.gecko;
-  if (gecko?.id !== "stratacat-darkmode@cyberfracture.com") {
+  if (gecko?.id !== "stratacat-darkmode@kuzki.com") {
     throw new Error(`Unexpected gecko add-on id: ${gecko?.id}`);
   }
   if (typeof gecko?.strict_min_version !== "string" || !gecko.strict_min_version) {

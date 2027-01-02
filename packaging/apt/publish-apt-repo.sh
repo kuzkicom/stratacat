@@ -18,7 +18,7 @@ deb_dir=""
 out_dir=""
 gpg_key=""
 suite="stable"
-repo_url="https://masterhej.github.io/stratacat"
+repo_url="https://kuzkicom.github.io/stratacat"
 
 while (( $# )); do
     case "$1" in
@@ -77,7 +77,7 @@ trap 'rm -f -- "$tmp_release"' EXIT
 (
     cd -- "$release_dir"
     apt-ftparchive \
-        -o "APT::FTPArchive::Release::Origin=CYBER FRACTURE" \
+        -o "APT::FTPArchive::Release::Origin=Kuzki" \
         -o "APT::FTPArchive::Release::Label=Stratacat" \
         -o "APT::FTPArchive::Release::Suite=$suite" \
         -o "APT::FTPArchive::Release::Codename=$suite" \
@@ -121,7 +121,7 @@ cat > "$out_dir/index.html" <<EOF
 </head>
 <body>
   <h1>Stratacat APT Repository</h1>
-  <p>Official signed Debian and Ubuntu APT repository for <a href="https://github.com/masterhej/stratacat">Stratacat</a> (architectures: ${arches[*]}).</p>
+  <p>Official signed Debian and Ubuntu APT repository for <a href="https://github.com/kuzkicom/stratacat">Stratacat</a> (architectures: ${arches[*]}).</p>
   <h2>Quick Install</h2>
   <pre><code>curl -fsSL ${repo_url}/install.sh | sudo bash</code></pre>
   <h2>Manual Setup</h2>

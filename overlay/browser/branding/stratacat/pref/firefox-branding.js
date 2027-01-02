@@ -319,7 +319,7 @@ pref("captivedetect.canonicalURL", "");
 
 pref("browser.contentblocking.category", "standard");
 
-pref("extensions.activeThemeID", "stratacat@cyberfracture.com");
+pref("extensions.activeThemeID", "stratacat@kuzki.com");
 
 pref("stratacat.guard_containers", true);
 pref("stratacat.lastAccent", "#7c5cff");

@@ -437,7 +437,11 @@ export const BrandBrowserGlue = {
   async _cleanupRemovedCyberBrandTheme() {
     const removedThemeId = "cyber-brand@cyberbrand.net";
     const defaultThemeId = "default-theme@mozilla.org";
-    const stratacatThemeId = "stratacat@cyberfracture.com";
+    const stratacatThemeId = "stratacat@kuzki.com";
+    const isLegacyStratacatTheme = (id) =>
+      typeof id === "string" &&
+      id.startsWith("stratacat@") &&
+      id !== stratacatThemeId;
     const initializedPref = "stratacat.themeInitialized";
     const legacyCleanedPref = "stratacat.legacyThemeCleaned";
     const prefs = Services.prefs;
@@ -449,6 +453,7 @@ export const BrandBrowserGlue = {
     if (
       initialized &&
       activeThemeId !== removedThemeId &&
+      !isLegacyStratacatTheme(activeThemeId) &&
       prefs.getBoolPref(legacyCleanedPref, false)
     ) {
       return;
@@ -458,8 +463,12 @@ export const BrandBrowserGlue = {
       "extensions.activeThemeID",
       defaultThemeId,
     );
+    const missingLegacyStratacat =
+      isLegacyStratacatTheme(currentActiveThemeId) &&
+      !(await lazy.AddonManager.getAddonByID(currentActiveThemeId));
     if (
       currentActiveThemeId === removedThemeId ||
+      missingLegacyStratacat ||
       (!initialized &&
         (currentActiveThemeId === defaultThemeId ||
           currentActiveThemeId === stratacatThemeId))

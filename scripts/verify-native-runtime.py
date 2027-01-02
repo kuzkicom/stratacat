@@ -325,7 +325,7 @@ user_pref("browser.aboutwelcome.enabled", false);
                   let theme, ublock, localcdn;
                   const addonDl = Date.now() + 15000;
                   while (Date.now() < addonDl) {
-                    theme = await AddonManager.getAddonByID("stratacat@cyberfracture.com");
+                    theme = await AddonManager.getAddonByID("stratacat@kuzki.com");
                     ublock = await AddonManager.getAddonByID("uBlock0@raymondhill.net");
                     localcdn = await AddonManager.getAddonByID("{b86e4813-687a-43e6-ab65-0bde4ab75758}");
                     if (theme?.isActive && ublock?.isActive && localcdn?.isActive) {

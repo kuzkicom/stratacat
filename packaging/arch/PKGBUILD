@@ -3,14 +3,14 @@ pkgver=1.6.2
 pkgrel=1
 pkgdesc='Multi-profile privacy browser with per-profile fail-closed VPN and background AI agent'
 arch=('x86_64')
-url='https://cyberfracture.com'
+url='https://kuzki.com'
 license=('MPL-2.0')
 depends=('gtk3' 'dbus-glib' 'libxt' 'mime-types' 'nss' 'ttf-font' 'alsa-lib' 'libx11' 'libxcb')
 optdepends=('openvpn: per-profile OpenVPN namespace routing' 'keepassxc: native messaging password integration')
 provides=('stratacat')
 conflicts=('stratacat-bin')
 options=('!strip' '!debug')
-source=("https://github.com/masterhej/stratacat/releases/download/v${pkgver}/stratacat-${pkgver}-linux-x86_64.tar.xz")
+source=("https://github.com/kuzkicom/stratacat/releases/download/v${pkgver}/stratacat-${pkgver}-linux-x86_64.tar.xz")
 sha256sums=('2ed4d447b8feeeee797c09103f047c2e5f336440f6991ecbab703999c159b56b')
 
 package() {

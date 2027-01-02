@@ -2,23 +2,23 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
-# NSIS branding for Stratacat by CYBER FRACTURE.
+# NSIS branding for Stratacat by Kuzki.
 
 !define BrandFullNameInternal         "Stratacat"
 !define BrandFullName                 "Stratacat"
-!define CompanyName                   "CYBER FRACTURE"
-!define URLInfoAbout                  "https://cyberfracture.com"
-!define HelpLink                      "https://cyberfracture.com"
+!define CompanyName                   "Kuzki"
+!define URLInfoAbout                  "https://kuzki.com"
+!define HelpLink                      "https://kuzki.com"
 
-!define URLStubDownloadX86            "https://cyberfracture.com/?os=win&lang=${AB_CD}&product=stratacat"
-!define URLStubDownloadAMD64          "https://cyberfracture.com/?os=win64&lang=${AB_CD}&product=stratacat"
-!define URLStubDownloadAArch64        "https://cyberfracture.com/?os=win64-aarch64&lang=${AB_CD}&product=stratacat"
-!define URLManualDownload             "https://cyberfracture.com"
-!define URLSystemRequirements         "https://cyberfracture.com"
+!define URLStubDownloadX86            "https://kuzki.com/?os=win&lang=${AB_CD}&product=stratacat"
+!define URLStubDownloadAMD64          "https://kuzki.com/?os=win64&lang=${AB_CD}&product=stratacat"
+!define URLStubDownloadAArch64        "https://kuzki.com/?os=win64-aarch64&lang=${AB_CD}&product=stratacat"
+!define URLManualDownload             "https://kuzki.com"
+!define URLSystemRequirements         "https://kuzki.com"
 !define Channel "unofficial"
 
 # The installer's certificate name and issuer expected by the stub installer
-!define CertNameDownload              "CYBER FRACTURE"
+!define CertNameDownload              "Kuzki"
 !define CertIssuerDownload "DigiCert Trusted G4 Code Signing RSA4096 SHA384 2021 CA1"
 
 # Dialog units are used so the UI displays correctly with the system's DPI

@@ -30,7 +30,7 @@ const TINTABLE_THEME_IDS = new Set([
   "default-theme@mozilla.org",
   "firefox-compact-dark@mozilla.org",
   "firefox-compact-light@mozilla.org",
-  "stratacat@cyberfracture.com",
+  "stratacat@kuzki.com",
 ]);
 const CURTAIN_TIMEOUT_MS = 500;
 const NEW_TAB_COMMANDS = new Set([

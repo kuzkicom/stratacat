@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate Stratacat by CYBER FRACTURE artwork from checked-in master images, or verify."""
+"""Generate Stratacat by Kuzki artwork from checked-in master images, or verify."""
 
 import argparse
 import ast
@@ -191,10 +191,10 @@ def installer_artwork(icon: bytes) -> dict[str, bytes]:
 
 
 def logo_svg() -> bytes:
-    """Scalable cosmic-cat emblem for Stratacat by CYBER FRACTURE."""
+    """Scalable cosmic-cat emblem for Stratacat by Kuzki."""
     return (
         f'<svg xmlns="{SVG_NS}" width="128" height="128" viewBox="0 0 128 128" role="img">\n'
-        "  <title>Stratacat by CYBER FRACTURE</title>\n"
+        "  <title>Stratacat by Kuzki</title>\n"
         "  <defs>\n"
         '    <radialGradient id="cosmos" cx="35%" cy="28%" r="78%">\n'
         '      <stop offset="0%" stop-color="#1e2445"/>\n'
@@ -238,7 +238,7 @@ def wordmark_svg() -> bytes:
     """Editorial Stratacat wordmark for About Stratacat (light, dark, and high-contrast)."""
     return (
         f'<svg xmlns="{SVG_NS}" width="288" height="60" viewBox="0 0 288 60" role="img">\n'
-        "  <title>Stratacat — CYBER FRACTURE</title>\n"
+        "  <title>Stratacat — Kuzki</title>\n"
         "  <defs>\n"
         '    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">\n'
         '      <stop offset="0%" stop-color="#8ce6ff"/>\n'
@@ -259,7 +259,7 @@ def wordmark_svg() -> bytes:
         "  </style>\n"
         '  <text class="title" x="0" y="26">Stratacat</text>\n'
         '  <rect x="0" y="34" width="72" height="2.5" fill="url(#accent)"/>\n'
-        '  <text class="sub" x="0" y="52">BY CYBER FRACTURE</text>\n'
+        '  <text class="sub" x="0" y="52">BY KUZKI</text>\n'
         "</svg>\n"
     ).encode("utf-8")
 

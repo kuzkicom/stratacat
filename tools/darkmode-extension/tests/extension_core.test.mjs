@@ -1181,7 +1181,7 @@ test("build.mjs creates deterministic valid .xpi archive and VM-executable lib/d
   const manifest = JSON.parse(fs.readFileSync(path.join(unpackedDir, "manifest.json"), "utf8"));
   assert.equal(manifest.manifest_version, 2);
   assert.equal(manifest.version, "1.6.2");
-  assert.equal(manifest.browser_specific_settings.gecko.id, "stratacat-darkmode@cyberfracture.com");
+  assert.equal(manifest.browser_specific_settings.gecko.id, "stratacat-darkmode@kuzki.com");
   assert.equal(manifest.browser_specific_settings.gecko.strict_min_version, "109.0");
   assert.deepStrictEqual(manifest.browser_specific_settings.gecko.data_collection_permissions.required, ["none"]);
   assert.equal(manifest.browser_action.default_area, "navbar");

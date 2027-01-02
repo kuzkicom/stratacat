@@ -314,7 +314,7 @@ add_task(async function stratacatIsRegisteredAsDefaultUnlockedTheme() {
   );
   const glue = brandService("BrandBrowserGlue");
   const legacyId = "cyber-brand@cyberbrand.net";
-  const defaultThemeId = "stratacat@cyberfracture.com";
+  const defaultThemeId = "stratacat@kuzki.com";
   const { BuiltInThemeConfig } = ChromeUtils.importESModule(
     "resource:///modules/BuiltInThemeConfig.sys.mjs",
   );
@@ -604,7 +604,7 @@ add_task(async function extensionOptionsPagesAndCrossBrandInternalTabsWork() {
     useAddonManager: "temporary",
     manifest: {
       browser_specific_settings: {
-        gecko: { id: "stratacat-options-test@cyberfracture.com" },
+        gecko: { id: "stratacat-options-test@kuzki.com" },
       },
       permissions: ["storage", "tabs"],
       options_ui: {
